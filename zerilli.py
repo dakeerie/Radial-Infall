@@ -28,21 +28,16 @@ def potential(r, l):
     return f(r)*num/(r**3*(L*r + 3)**2)
 
 def source(r, omega, l):
-    """Fourier-transformed source S^~(omega, r) for a particle released from rest at infinity.
+    """Fourier-transformed source S~(omega, r) for a particle released from rest at infinity.
 
-    Obtained from Martel-Poisson Appendix C (with Q^a = Q^flat = Q^sharp = 0 for radial
-    motion), multiplied by f, then Fourier transformed with delta(r - R(t)) -> e^{i omega T(r)}/|dR/dt|:
-
-    S~ = 8 pi Y0 e^{i omega T(r)} / [(lam+1)(lam r + 3)]
-         * { sqrt(r/2) P(r) / [r (lam r + 3)]  -  i omega r^2 f / 2 },
-    P(r) = -lam(lam + 1/2) r^2 + (2 lam^2 - 2 lam + 9/2) r + 3(2 lam - 3),
-    Y0 = sqrt((2l+1)/4pi), the m = 0 harmonic at the particle's position (theta = 0).
-
-    The i omega term comes from the delta' part of the source acting on the phase e^{i omega T};
-    the other term comes from the delta part and from delta' acting on 1/|dR/dt|.
+    S~ = -2 C f e^{i omega T} / [(mu+2)(mu r + 6M)]
+         * { sqrt(r/2M) [mu(mu+1) r + 6M(mu-3)] / (mu r + 6M)  +  i omega r^2 / M },
+    C = 8 pi m Y0,  Y0 = sqrt((2l+1)/4pi),  mu = (l-1)(l+2)  (Martel-Poisson's mu).
+    The i omega term comes from the delta' part of the source acting on the phase e^{i omega T}.
     """
-    L = lam(l)
-    Y0 = np.sqrt((2 * l + 1) / (4 * np.pi))
-    P = -L * (L + 0.5) * r**2 + (2 * L**2 - 2 * L + 4.5) * r + 3 * (2 * L - 3)
-    amp = np.sqrt(r / 2.0) * P / (r * (L * r + 3)) - 0.5j * omega * r**2 * f(r)
-    return 8 * np.pi * Y0 / ((L + 1) * (L * r + 3)) * amp * np.exp(1j * omega * T_of_r(r))
+    M, m = 1.0, 1.0
+    mu = (l - 1)*(l + 2)
+    C = 8*np.pi*m*np.sqrt((2*l + 1)/(4*np.pi))
+    D = mu*r + 6*M
+    bracket = np.sqrt(r/(2*M))*(mu*(mu + 1)*r + 6*M*(mu - 3))/D + 1j*omega*r**2/M
+    return -2*C*f(r)*np.exp(1j*omega*T_of_r(r))/((mu + 2)*D)*bracket
