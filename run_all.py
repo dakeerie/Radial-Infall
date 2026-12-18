@@ -1,6 +1,6 @@
 """Part 5-Compute spectra, energies and the l=2 ringdown, then make all figures.
 
-Usage:  python scripts/run_all.py          (about 10 minutes; results cached in results/)
+Usage:  python scripts/run_all.py          (results cached in results/)
         python scripts/run_all.py --plot   (re-plot from cached results only)
 """
 import os, sys, time
@@ -101,7 +101,6 @@ def main():
     # ax[1].set_title("Log scale: exponential cutoff above the QNM", loc="left", fontsize=11)
     fig.tight_layout()
     save(fig, "energy_spectrum")
-    plt.close(fig)
 
     #Waveform and Ringdown
     w, X = data["w2"], data["X2"]
@@ -115,13 +114,13 @@ def main():
     ax[0].plot(u, psi, color = colors[2], lw = 2)
     ax[0].set_xlabel(r"$(t-r_*)/M$") 
     ax[0].set_ylabel(r"$\Psi_{l = 2}$" + r" (units of $m_p$)")
-    ax[0].set_title("Zerilli-Moncrief waveform, $l = 2$", loc = "left", fontsize = 11)
+    # ax[0].set_title("Zerilli-Moncrief waveform, $l = 2$", loc = "left", fontsize = 11)
 
     ax[1].plot(u, dpsi, color = colors[2], lw = 2)
     ax[1].set_xlabel(r"$(t-r_*)/M$")
     ax[1].set_ylabel(r"$M\,d\Psi_2/du$" + r" (units of $m_p$)")
     ax[1].set_xlim(-60, 100)
-    ax[1].set_title("Time derivative: burst then ringdown", loc = "left", fontsize = 11)
+    # ax[1].set_title("Time derivative: burst then ringdown", loc = "left", fontsize = 11)
     m = (u > up - 20) & (u < up + 110)
     ax[2].semilogy(u[m], np.abs(dpsi[m]), color = colors[2], lw = 2, label = "numerical")
     uf = u[(u >= up + 10) & (u <= up + 80)]
@@ -129,11 +128,10 @@ def main():
     ax[2].semilogy(uf, env, "k--", lw = 1.2, label = f"fit: $M\\omega = {wr:.3f} - {wi:.3f}i$")
     ax[2].set_xlabel(r"$(t-r_*)/M$")
     ax[2].set_ylabel(r"$|M\,d\Psi_2/du|$")
-    ax[2].set_title("Ringdown (exact QNM: 0.374 - 0.089i)", loc = "left", fontsize = 11)
-    ax[2].legend(frameon = False, fontsize = 9)
+    # ax[2].set_title("Ringdown (exact QNM: 0.374 - 0.089i)", loc = "left", fontsize = 11)
+    ax[2].legend(frameon = False)
     fig.tight_layout()
     save(fig, "waveform_ringdown")
-    plt.close(fig)
 
     #Zerilli potential plot
     r = np.linspace(2.0001, 60, 20000)
@@ -148,14 +146,13 @@ def main():
     ax.grid(True)
     fig.tight_layout() 
     save(fig, "zerilli_potential")
-    plt.close(fig)
 
     #Particle's trajectory
     rr = np.geomspace(2.000001, 200, 5000) # r/M, from just outside the horizon outwards
     t_p = T_of_r(rr) - T_of_r(6.0) # coordinate time, zero at r = 6M
     tau_p = (2/3)*(6.0**1.5 - rr**1.5)/np.sqrt(2.0) # proper time (E = 1), zero at r = 6M
 
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4.3))
+    fig, ax = plt.subplots(1, 2, figsize=(10, 4.3))
 
     #Panel 1, coordinate time and proper time against r
     ax[0].plot(rr, t_p, color = colors[2], lw = 3, label = "Coordinate time $t$")
@@ -166,7 +163,7 @@ def main():
     ax[0].set_xlabel(r"$r/M$")
     ax[0].set_ylabel("time/M (zero at r = 6M)")
     ax[0].legend(frameon = False, loc = "upper right")
-    ax[0].set_title(r"Frozen in $t$, crosses the horizon in $\tau$", loc = "left", fontsize=11)
+    # ax[0].set_title(r"Frozen in $t$, crosses the horizon in $\tau$", loc = "left", fontsize=11)
 
     #Panel 2, spacetime diagram in (r*, t): outgoing light rays are u = t - r* = const, at 45 degrees
     ax[1].plot(rstar(rr), t_p, color = colors[2], lw = 3, label="particle")
@@ -179,22 +176,28 @@ def main():
     ax[1].set_aspect("equal")
     ax[1].set_xlabel(r"$r_*/M$")
     ax[1].set_ylabel("$t/M$")
-    ax[1].legend(frameon = False, fontsize = 9, loc = "lower left")
-    ax[1].set_title("Spacetime diagram", loc = "left", fontsize = 11)
+    ax[1].legend(frameon = False, loc = "lower left")
+    # ax[1].set_title("Spacetime diagram", loc = "left", fontsize = 11)
 
-    # (c) particle radius against the retarded time u = T(r) - r*(r) of its position, with dPsi.
-    # No time shift here: the source uses the same T(r), so this u is the waveform's u.
-    a2 = ax[2]; a3 = a2.twinx()
-    a3.plot(u, dpsi, color="0.6", lw=1.5)
-    a3.set_ylabel(r"$M\,d\Psi_2/du$", color="0.4")
-    a2.plot(T_of_r(rr) - rstar(rr), rr, color=colors[2], lw=2)
-    a2.axhline(3, color="k", ls=":", lw=0.8)          # light ring, r = 3M
-    a2.set_xlim(-60, 60); a2.set_ylim(2, 15)
-    a2.set_xlabel(r"retarded time $u = t - r_*$ / M"); a2.set_ylabel("particle r / M", color=colors[2])
-    a2.set_title("Particle position vs signal arrival", loc="left", fontsize=11)
-    fig.tight_layout()
+    fig.tight_layout() 
     save(fig, "trajectory")
-    plt.close(fig)
+
+    #Particle radius against retarded time, with the l = 2 signal
+    #No time shift: the source uses the same T(r), so this u is the waveform's u.
+    fig, a2 = plt.subplots(figsize=(6.5, 4.3))
+    a3 = a2.twinx()
+    a3.spines["right"].set_visible(True)
+    a3.plot(u, dpsi, color = "0.6", lw = 1.5)
+    a3.set_ylabel(r"$M\,d\Psi_{l = 2}/du\;$" + r" (units of $m_p$)", color = "0.4")
+    a2.plot(T_of_r(rr) - rstar(rr), rr, color = colors[2], lw = 2)
+    a2.axhline(3, color = "k", ls = ":", lw = 0.8)# light ring, r = 3M
+    a2.set_xlim(-60, 60)
+    a2.set_ylim(2, 15)
+    a2.set_xlabel(r"retarded time $u/M = (t - r_*)/M$")
+    a2.set_ylabel(r"particle $r/M$", color = colors[2])
+    # a2.set_title("Particle position vs signal arrival", loc = "left", fontsize = 11)
+    fig.tight_layout() 
+    save(fig, "trajectory_signal")
 
     print(f"\nFigures written to {os.path.abspath(FIG)}")
 
