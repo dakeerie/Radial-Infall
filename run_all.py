@@ -31,8 +31,8 @@ def compute():
         w_hi = np.linspace(0.105, 1.5, n_hi)
 
         # low frequencies have long averaging windows (2 pi / omega), so they need a larger r* cap
-        X_lo, ok_lo, _ = solve(l, w_lo, rs_cap=60000, h=0.02)
-        X_hi, ok_hi, _ = solve(l, w_hi, rs_cap=40000, h=0.02)
+        X_lo, ok_lo, _ = solve(l, w_lo, rs_cap = 60000, h = 0.02)
+        X_hi, ok_hi, _ = solve(l, w_hi, rs_cap = 40000, h = 0.02)
         out[f"w{l}"], out[f"X{l}"] = np.r_[w_lo, w_hi], np.r_[X_lo, X_hi]
         out[f"ok{l}"] = np.r_[ok_lo, ok_hi]
         print(f"l = {l}: Worked for {time.time()-t0:.0f} seconds:")
@@ -63,16 +63,16 @@ def main():
     os.makedirs(FIG, exist_ok=True)
 
     #Energies
-    print("\nRadiated energy (units of mu^2/M):")
+    print("\nRadiated energy (units of m_p^2/M):")
     Etot = 0.0
     for l in LS:
         w, X = data[f"w{l}"], data[f"X{l}"]
         E = total_energy(w, energy_spectrum(l, w, X))
         Etot += E
-        print(f"  l={l}: {E:.3e}")
+        print(f"  l = {l}: {E:.3e}")
     print(f"  sum l = 2..4: {Etot:.4e}   (Davis, Ruffini, Press & Price 1971: 0.0104 summed over all l)")
 
-    #Energy Spectrum
+    #Energy spectrum
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
     for l in LS:
         w, X = data[f"w{l}"], data[f"X{l}"]
@@ -93,7 +93,7 @@ def main():
 
     for a in ax:
         a.set_xlabel(r"$M\omega$")
-        a.set_ylabel(r"$dE/d\omega$" + r" (units of $\mu^2$)")
+        a.set_ylabel(r"$dE/d\omega$" + r" (units of $m_p^2$)")
         a.grid(True)
 
     ax[0].legend(frameon = False)
@@ -112,22 +112,28 @@ def main():
     wr, wi, p, model = fit_ringdown(u, dpsi, up + 10, up + 50, guess=QNM[2])
     print(f"\nl=2 ringdown fit: M omega = {wr:.4f} - {wi:.4f} i   (exact n=0 QNM: 0.3737 - 0.0890 i)")
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
-    ax[0].plot(u, psi, color=colors[2], lw=2)
-    ax[0].set_xlabel(r"$(t-r_*)/M$"); ax[0].set_ylabel(r"$\Psi_{2}\;[\mu]$")
-    ax[0].set_title("Zerilli-Moncrief waveform, $\\ell=2$", loc="left", fontsize=11)
-    ax[1].plot(u, dpsi, color=colors[2], lw=2)
-    ax[1].set_xlabel(r"$(t-r_*)/M$"); ax[1].set_ylabel(r"$M\,d\Psi_2/du\;[\mu]$")
+    ax[0].plot(u, psi, color = colors[2], lw = 2)
+    ax[0].set_xlabel(r"$(t-r_*)/M$") 
+    ax[0].set_ylabel(r"$\Psi_{l = 2}$" + r" (units of $m_p$)")
+    ax[0].set_title("Zerilli-Moncrief waveform, $l = 2$", loc = "left", fontsize = 11)
+
+    ax[1].plot(u, dpsi, color = colors[2], lw = 2)
+    ax[1].set_xlabel(r"$(t-r_*)/M$")
+    ax[1].set_ylabel(r"$M\,d\Psi_2/du$" + r" (units of $m_p$)")
     ax[1].set_xlim(-60, 100)
-    ax[1].set_title("Time derivative: burst then ringdown", loc="left", fontsize=11)
+    ax[1].set_title("Time derivative: burst then ringdown", loc = "left", fontsize = 11)
     m = (u > up - 20) & (u < up + 110)
-    ax[2].semilogy(u[m], np.abs(dpsi[m]), color=colors[2], lw=2, label="numerical")
+    ax[2].semilogy(u[m], np.abs(dpsi[m]), color = colors[2], lw = 2, label = "numerical")
     uf = u[(u >= up + 10) & (u <= up + 80)]
-    env = abs(p[0]) * np.exp(-wi * (uf - (up + 10)))
-    ax[2].semilogy(uf, env, "k--", lw=1.2, label=f"fit: $M\\omega={wr:.3f}-{wi:.3f}i$")
-    ax[2].set_xlabel(r"$(t-r_*)/M$"); ax[2].set_ylabel(r"$|M\,d\Psi_2/du|$")
-    ax[2].set_title("Ringdown (exact QNM: 0.374 - 0.089i)", loc="left", fontsize=11)
-    ax[2].legend(frameon=False, fontsize=9)
-    fig.tight_layout(); fig.savefig(os.path.join(FIG, "waveform_ringdown.png"), dpi=200); plt.close(fig)
+    env = abs(p[0])*np.exp(-wi*(uf - (up + 10)))
+    ax[2].semilogy(uf, env, "k--", lw = 1.2, label = f"fit: $M\\omega = {wr:.3f} - {wi:.3f}i$")
+    ax[2].set_xlabel(r"$(t-r_*)/M$")
+    ax[2].set_ylabel(r"$|M\,d\Psi_2/du|$")
+    ax[2].set_title("Ringdown (exact QNM: 0.374 - 0.089i)", loc = "left", fontsize = 11)
+    ax[2].legend(frameon = False, fontsize = 9)
+    fig.tight_layout()
+    save(fig, "waveform_ringdown")
+    plt.close(fig)
 
     #Zerilli potential plot
     r = np.linspace(2.0001, 60, 20000)
