@@ -13,8 +13,8 @@ when the last n_last values of |A_n|^2 (relative) and arg A_n (absolute) lie wit
 All frequencies are integrated simultaneously (vectorised RK4), each one stops when it converges.
 """
 import numpy as np
-from .geodesic import r_of_rstar
-from .zerilli import potential, source_dec
+from geodesic import r_of_rstar
+from zerilli import potential, source_dec
 
 
 def has_converged(A_n, n_last, eps):

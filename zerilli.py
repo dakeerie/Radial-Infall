@@ -4,8 +4,7 @@ Master equation (Martel-Poisson normalisation of the Zerilli-Moncrief function P
     d^2 Psi/dr*^2 + (omega^2 - V_Z) Psi = S(omega, r)
 """
 import numpy as np
-from .geodesic import f, T_of_r
-
+from geodesic import f, T_of_r
 
 def lam(l):
     """lambda = (l-1)(l+2)/2."""
