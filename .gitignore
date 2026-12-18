@@ -1,0 +1,15 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Editor and OS files
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Temporary commit message file
+commit_msg.txt
+
+# Cached solver output (about 10-25 minutes to regenerate with run_all.py)
+# Delete the next line if you want the results committed
+results/
