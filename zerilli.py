@@ -1,4 +1,4 @@
-"""Part 2- the Zerilli potential and the frequency-domain source for radial infall.
+"""Part 2- The Zerilli potential and the frequency-domain source for radial infall.
 
 Master equation (Martel-Poisson normalisation of the Zerilli-Moncrief function Psi):
     d^2 Psi/dr*^2 + (omega^2 - V_Z) Psi = S(omega, r)
