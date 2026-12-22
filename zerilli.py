@@ -39,8 +39,8 @@ def g_field(r, omega, l):
 
         g = 4 i C r e^{i omega T} / [omega (mu+2)(mu r + 6M)],   C = 8 pi m Y0.
 
-    It satisfies  source - L[g] = source_dec,  L = d^2/dr*^2 + omega^2 - V_Z.
-    Not used by the solver; kept so the identity can be tested.
+    It satisfies  source - Delta[g] = source_dec,  Delta = d^2/dr*^2 + omega^2 - V_Z.
+    Not used by the solver, kept so the identity can be tested.
     """
     M, m = 1.0, 1.0
     mu = (l - 1)*(l + 2)
@@ -49,11 +49,11 @@ def g_field(r, omega, l):
 
 
 def source_dec(r, omega, l):
-    """Decaying source S~_dec = S~ - L[g]  (|S~_dec| ~ r^{-1/2} at large r):
+    """Decaying source S~_dec = S~ - Delta[g]  (|S~_dec| ~ r^{-1/2} at large r):
 
         S~_dec = -2 C f e^{i omega T} / ((mu r + 6M) [ sqrt(r/2M) - 2 i mu / (omega (mu r + 6M))]).
 
-    Equal to sqrt(2 pi) * eq. (4) of Mitsou (2010); the sqrt(2 pi) is his Fourier normalisation.
+    Equal to sqrt(2 pi) * eq. (4) of Mitsou (2010), the sqrt(2 pi) is his Fourier normalisation.
     """
     M, m = 1.0, 1.0
     mu = (l - 1)*(l + 2)
