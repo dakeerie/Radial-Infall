@@ -1,4 +1,4 @@
-"""Part 5-Compute spectra, energies and the l=2 ringdown, then make all figures.
+"""Part 5- Compute spectra, energies and the l=2 ringdown, then make all figures.
 
 Usage:  python scripts/run_all.py          (results cached in results/)
         python scripts/run_all.py --plot   (re-plot from cached results only)
@@ -59,7 +59,7 @@ def main():
     "mathtext.fontset": "cm",
     "axes.formatter.use_mathtext": True,    # cmr10 has no minus sign; this draws tick labels in maths mode
     })
-    colors = {2: "#1f4e79", 3: "#c0504d", 4: "#7f9f3f"}
+    colours = {2: "#1f4e79", 3: "#c0504d", 4: "#7f9f3f", 5: "#efbf04"}
     os.makedirs(FIG, exist_ok=True)
 
     #Energies
@@ -79,12 +79,12 @@ def main():
         e = energy_spectrum(l, w, X)
 
         for a in ax:
-            a.plot(w, e, color = colors[l], lw = 2, label = f"$l={l}$")
-            a.axvline(QNM[l].real, color = colors[l], ls = ":", lw = 1)
+            a.plot(w, e, color = colours[l], lw = 2, label = f"$l={l}$")
+            a.axvline(QNM[l].real, color = colours[l], ls = ":", lw = 1)
         # frequencies that did not meet Mitsou's stopping test before rs_cap
         if f"ok{l}" in data:
             ok = data[f"ok{l}"]
-            ax[1].plot(w[~ok], e[~ok], "x", color = colors[l], ms = 3, alpha = 0.6)
+            ax[1].plot(w[~ok], e[~ok], "x", color = colours[l], ms = 3, alpha = 0.6)
 
     ax[0].set_xlim(0, 1.2)
     ax[1].set_yscale("log")
@@ -108,21 +108,21 @@ def main():
     psi = waveform(w, X, u)
     dpsi = dPsi(w, X, u)
     up = u[np.argmax(np.abs(dpsi))]
-    wr, wi, p, model = fit_ringdown(u, dpsi, up + 10, up + 50, guess=QNM[2])
-    print(f"\nl=2 ringdown fit: M omega = {wr:.4f} - {wi:.4f} i   (exact n=0 QNM: 0.3737 - 0.0890 i)")
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
-    ax[0].plot(u, psi, color = colors[2], lw = 2)
-    ax[0].set_xlabel(r"$(t-r_*)/M$") 
+    wr, wi, p, model = fit_ringdown(u, dpsi, up + 10, up + 50, guess = QNM[2])
+    print(f"\nl = 2 ringdown fit: M omega = {wr:.4f} - {wi:.4f} i   (exact n = 0 QNM: 0.3737 - 0.0890 i)")
+    fig, ax = plt.subplots(1, 3, figsize = (15, 4.2))
+    ax[0].plot(u, psi, color = colours[2], lw = 2)
+    ax[0].set_xlabel(r"$(t - r_*)/M$") 
     ax[0].set_ylabel(r"$\Psi_{l = 2}$" + r" (units of $m_p$)")
     # ax[0].set_title("Zerilli-Moncrief waveform, $l = 2$", loc = "left", fontsize = 11)
 
-    ax[1].plot(u, dpsi, color = colors[2], lw = 2)
-    ax[1].set_xlabel(r"$(t-r_*)/M$")
+    ax[1].plot(u, dpsi, color = colours[2], lw = 2)
+    ax[1].set_xlabel(r"$(t - r_*)/M$")
     ax[1].set_ylabel(r"$M\,d\Psi_2/du$" + r" (units of $m_p$)")
     ax[1].set_xlim(-60, 100)
     # ax[1].set_title("Time derivative: burst then ringdown", loc = "left", fontsize = 11)
     m = (u > up - 20) & (u < up + 110)
-    ax[2].semilogy(u[m], np.abs(dpsi[m]), color = colors[2], lw = 2, label = "numerical")
+    ax[2].semilogy(u[m], np.abs(dpsi[m]), color = colours[2], lw = 2, label = "numerical")
     uf = u[(u >= up + 10) & (u <= up + 80)]
     env = abs(p[0])*np.exp(-wi*(uf - (up + 10)))
     ax[2].semilogy(uf, env, "k--", lw = 1.2, label = f"fit: $M\\omega = {wr:.3f} - {wi:.3f}i$")
@@ -137,7 +137,7 @@ def main():
     r = np.linspace(2.0001, 60, 20000)
     fig, ax = plt.subplots(figsize=(6, 4.2))
     for l in LS:
-        ax.plot(rstar(r), potential(r, l), color=colors[l], lw=2, label=f"$l={l}$")
+        ax.plot(rstar(r), potential(r, l), color = colours[l], lw = 2, label = f"$l = {l}$")
     ax.set_xlim(-30, 40)
     ax.set_xlabel(r"$r_*/M$")
     ax.set_ylabel(r"$M^2 V^+$")
@@ -149,34 +149,37 @@ def main():
 
     #Particle's trajectory
     rr = np.geomspace(2.000001, 200, 5000) # r/M, from just outside the horizon outwards
+    rr_tau = np.geomspace(0.01, 200, 6000)
     t_p = T_of_r(rr) - T_of_r(6.0) # coordinate time, zero at r = 6M
-    tau_p = (2/3)*(6.0**1.5 - rr**1.5)/np.sqrt(2.0) # proper time (E = 1), zero at r = 6M
+    tau_p = (2/3)*(6.0**1.5 - rr_tau**1.5)/np.sqrt(2.0) # proper time (E = 1), zero at r = 6M
 
-    fig, ax = plt.subplots(1, 2, figsize=(10, 4.3))
+    fig, ax = plt.subplots(1, 2, figsize=(10, 4.5))
 
     #Panel 1, coordinate time and proper time against r
-    ax[0].plot(rr, t_p, color = colors[2], lw = 3, label = "Coordinate time $t$")
-    ax[0].plot(rr, tau_p, color = colors[3], lw = 3, ls = "--", label = r"Proper time $\tau$")
-    ax[0].axvline(2, color = "k", lw = 1.0, label = 'Event horizon')               # horizon, r = 2M
+    ax[0].plot(rr, t_p, color = colours[2], lw = 2, label = "Coordinate time, $T$")
+    ax[0].plot(rr_tau, tau_p, color = colours[3], lw = 2, ls = "--", label = r"Proper time, $\tau$")
+    ax[0].axvline(2, color = "k", lw = 1.0, label = 'Event horizon')# horizon, r = 2M
     ax[0].set_xlim(0, 20)
-    ax[0].set_ylim(-60, 60)
+    ax[0].set_ylim(-60, 30)
     ax[0].set_xlabel(r"$r/M$")
-    ax[0].set_ylabel("time/M (zero at r = 6M)")
-    ax[0].legend(frameon = False, loc = "upper right")
+    ax[0].set_ylabel(r"time$/M$")
+    ax[0].legend(frameon = False, loc = "lower center")
+    ax[0].grid(True)
     # ax[0].set_title(r"Frozen in $t$, crosses the horizon in $\tau$", loc = "left", fontsize=11)
 
     #Panel 2, spacetime diagram in (r*, t): outgoing light rays are u = t - r* = const, at 45 degrees
-    ax[1].plot(rstar(rr), t_p, color = colors[2], lw = 3, label="particle")
-    for r0 in (3.0, 4.0, 6.0, 10.0):
+    ax[1].plot(rstar(rr), t_p, color = colours[2], lw = 2, label = r"Particle, $t = T(r)$")
+    for r0 in (2.05, 4.0, 6.0, 8.0, 10.0):
         s0, t0 = rstar(r0), T_of_r(r0) - T_of_r(6.0)
-        ax[1].plot([s0, s0 + 80], [t0, t0 + 80], color = colors[3], lw = 2)
-    ax[1].plot([], [], color = colors[3], lw = 2, label = "outgoing light rays")
+        ax[1].plot([s0, s0 + 80], [t0, t0 + 80], ls = '--', color = colours[5], lw = 2)
+    ax[1].plot([], [], color = colours[5], ls = '--', lw = 2, label = "Outgoing light rays")
     ax[1].set_xlim(-30, 50)
     ax[1].set_ylim(-50, 30)
     ax[1].set_aspect("equal")
     ax[1].set_xlabel(r"$r_*/M$")
     ax[1].set_ylabel("$t/M$")
     ax[1].legend(frameon = False, loc = "lower left")
+    ax[1].grid()
     # ax[1].set_title("Spacetime diagram", loc = "left", fontsize = 11)
 
     fig.tight_layout() 
@@ -189,12 +192,12 @@ def main():
     a3.spines["right"].set_visible(True)
     a3.plot(u, dpsi, color = "0.6", lw = 1.5)
     a3.set_ylabel(r"$M\,d\Psi_{l = 2}/du\;$" + r" (units of $m_p$)", color = "0.4")
-    a2.plot(T_of_r(rr) - rstar(rr), rr, color = colors[2], lw = 2)
+    a2.plot(T_of_r(rr) - rstar(rr), rr, color = colours[2], lw = 2)
     a2.axhline(3, color = "k", ls = ":", lw = 0.8)# light ring, r = 3M
     a2.set_xlim(-60, 60)
     a2.set_ylim(2, 15)
     a2.set_xlabel(r"retarded time $u/M = (t - r_*)/M$")
-    a2.set_ylabel(r"particle $r/M$", color = colors[2])
+    a2.set_ylabel(r"particle $r/M$", color = colours[2])
     # a2.set_title("Particle position vs signal arrival", loc = "left", fontsize = 11)
     fig.tight_layout() 
     save(fig, "trajectory_signal")
