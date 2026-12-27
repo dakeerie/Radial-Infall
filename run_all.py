@@ -51,6 +51,8 @@ def save(fig, name):
 def main():
     print("Running main...")
     data = np.load(RES) if ("--plot" in sys.argv and os.path.exists(RES)) else compute()
+    if ("--plot" in sys.argv and os.path.exists(RES)):
+        print("Plotting only...")
     plt.rcParams.update({
     "font.size": 14,
     "axes.spines.top": False, "axes.spines.right": False,
@@ -80,11 +82,11 @@ def main():
 
         for a in ax:
             a.plot(w, e, color = colours[l], lw = 2, label = f"$l={l}$")
-            a.axvline(QNM[l].real, color = colours[l], ls = ":", lw = 1)
+            a.axvline(QNM[l].real, color = colours[l], ls = ":", lw = 2)
         # frequencies that did not meet Mitsou's stopping test before rs_cap
         if f"ok{l}" in data:
             ok = data[f"ok{l}"]
-            ax[1].plot(w[~ok], e[~ok], "x", color = colours[l], ms = 3, alpha = 0.6)
+            ax[1].plot(w[~ok], e[~ok], "x", color = colours[l], ms = 5, alpha = 0.6)
 
     ax[0].set_xlim(0, 1.2)
     ax[1].set_yscale("log")
@@ -93,10 +95,11 @@ def main():
 
     for a in ax:
         a.set_xlabel(r"$M\omega$")
-        a.set_ylabel(r"$dE/d\omega$" + r" (units of $m_p^2$)")
+        a.set_ylabel(r"$dE_l/d\omega$" + r" (units of $m_p^2$)")
         a.grid(True)
 
     ax[0].legend(frameon = False)
+    ax[1].legend(frameon = False)
     # ax[0].set_title("Energy spectrum (dotted: QNM frequencies)", loc="left", fontsize=11)
     # ax[1].set_title("Log scale: exponential cutoff above the QNM", loc="left", fontsize=11)
     fig.tight_layout()
@@ -111,25 +114,29 @@ def main():
     wr, wi, p, model = fit_ringdown(u, dpsi, up + 10, up + 50, guess = QNM[2])
     print(f"\nl = 2 ringdown fit: M omega = {wr:.4f} - {wi:.4f} i   (exact n = 0 QNM: 0.3737 - 0.0890 i)")
     fig, ax = plt.subplots(1, 3, figsize = (15, 4.2))
-    ax[0].plot(u, psi, color = colours[2], lw = 2)
+    ax[0].plot(u, psi, color = "gray", lw = 2)
     ax[0].set_xlabel(r"$(t - r_*)/M$") 
-    ax[0].set_ylabel(r"$\Psi_{l = 2}$" + r" (units of $m_p$)")
+    ax[0].set_ylabel(r"$\Psi$" + r" (units of $m_p$)")
     # ax[0].set_title("Zerilli-Moncrief waveform, $l = 2$", loc = "left", fontsize = 11)
 
-    ax[1].plot(u, dpsi, color = colours[2], lw = 2)
+    ax[1].plot(u, dpsi, color = "gray", lw = 2)
     ax[1].set_xlabel(r"$(t - r_*)/M$")
-    ax[1].set_ylabel(r"$M\,d\Psi_2/du$" + r" (units of $m_p$)")
+    ax[1].set_ylabel(r"$M\,d\Psi/du$" + r" (units of $m_p$)")
     ax[1].set_xlim(-60, 100)
     # ax[1].set_title("Time derivative: burst then ringdown", loc = "left", fontsize = 11)
     m = (u > up - 20) & (u < up + 110)
-    ax[2].semilogy(u[m], np.abs(dpsi[m]), color = colours[2], lw = 2, label = "numerical")
+    ax[2].plot(u[m], np.abs(dpsi[m]), color = "gray", lw = 2, label = "Numerical")
     uf = u[(u >= up + 10) & (u <= up + 80)]
     env = abs(p[0])*np.exp(-wi*(uf - (up + 10)))
-    ax[2].semilogy(uf, env, "k--", lw = 1.2, label = f"fit: $M\\omega = {wr:.3f} - {wi:.3f}i$")
-    ax[2].set_xlabel(r"$(t-r_*)/M$")
-    ax[2].set_ylabel(r"$|M\,d\Psi_2/du|$")
+    ax[2].plot(uf, env, "k--", lw = 1.5, label = f"Fit: $M\\omega = {wr:.3f} - {wi:.3f}i$")
+    ax[2].set_yscale("log")
+    ax[2].set_xlabel(r"$(t - r_*)/M$")
+    ax[2].set_ylabel(r"$|M\,d\Psi/du|$" + r" (units of $m_p$)")
     # ax[2].set_title("Ringdown (exact QNM: 0.374 - 0.089i)", loc = "left", fontsize = 11)
     ax[2].legend(frameon = False)
+    for axis in ax:
+        axis.grid()
+
     fig.tight_layout()
     save(fig, "waveform_ringdown")
 
@@ -190,19 +197,32 @@ def main():
     fig, a2 = plt.subplots(figsize=(6.5, 4.3))
     a3 = a2.twinx()
     a3.spines["right"].set_visible(True)
-    a3.plot(u, dpsi, color = "0.6", lw = 1.5)
-    a3.set_ylabel(r"$M\,d\Psi_{l = 2}/du\;$" + r" (units of $m_p$)", color = "0.4")
-    a2.plot(T_of_r(rr) - rstar(rr), rr, color = colours[2], lw = 2)
-    a2.axhline(3, color = "k", ls = ":", lw = 0.8)# light ring, r = 3M
+    a3.plot(u, dpsi, color = "gray", lw = 1.5, label = r"$M\,d\Psi/du$")
+    a3.set_ylabel(r"$M\,d\Psi/du$" + r" (units of $m_p$)")
+    a2.plot(T_of_r(rr) - rstar(rr), rr, color = colours[2], lw = 1.5, label = r"Particle, $u = T(r) - r_*(r)$")
+    a2.axhline(3, color = colours[5], ls = "--", lw = 1.2, label = r'Light ring, $r = 3M$')# light ring, r = 3M
+
     a2.set_xlim(-60, 60)
     a2.set_ylim(2, 15)
-    a2.set_xlabel(r"retarded time $u/M = (t - r_*)/M$")
-    a2.set_ylabel(r"particle $r/M$", color = colours[2])
+    a2.set_xlabel(r"$u/M = (t - r_*)/M$")
+    a2.set_ylabel(r"Particle $r/M$")
+    a2.grid(True)
+
+    handles, labels = [], []
+    for ax in fig.axes:
+        h, l = ax.get_legend_handles_labels()
+        handles.extend(h)
+        labels.extend(l)
+
+    order = [0, 2, 1]
+    fig.legend([handles[i] for i in order], [labels[i] for i in order], loc = "upper center", frameon = False)
     # a2.set_title("Particle position vs signal arrival", loc = "left", fontsize = 11)
     fig.tight_layout() 
     save(fig, "trajectory_signal")
 
     print(f"\nFigures written to {os.path.abspath(FIG)}")
+
+    print("Yeah:", T_of_r(3) - rstar(3), u[np.argmax(np.abs(dpsi))], rr[np.argwhere(u[np.argmax(np.abs(dpsi))])])
 
 
 if __name__ == "__main__":
